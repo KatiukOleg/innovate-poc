@@ -159,3 +159,30 @@ resource "aws_eks_addon" "proxy" {
     addon_version = data.aws_eks_addon_version.this["kube-proxy"].version
 }
 
+resource "aws_eks_node_group" "system" {
+    cluster_name = aws_eks_cluster.this.name
+    node_group_name = "system"
+    node_role_arn = aws_iam_role.system.arn
+    subnet_ids = var.private_subnet_ids
+    ami_type = "AL2023_x86_64_STANDARD"
+    instance_types = ["m6i.small", "m7i.small"]
+    capacity_type = "ON_DEMAND"
+    disk_size = 30
+    labels = { "node-role" = "system" }
+    scaling_config {
+      desired_size = var.system_node_count
+      min_size = var.system_node_count
+      max_size = var.system_node_count + 1
+    }
+    update_config {
+      max_unavailable = 1
+    }
+    depends_on = [ aws_iam_role_policy_attachment.system, aws_eks_addon.cni, aws_eks_addon.proxy ]
+}
+
+resource "aws_eks_addon" "dns" {
+    cluster_name = aws_eks_cluster.this.name
+    addon_name = "coredns"
+    addon_version = data.aws_eks_addon_version.this["coredns"].version
+    depends_on = [ aws_eks_node_group.system ]
+}
