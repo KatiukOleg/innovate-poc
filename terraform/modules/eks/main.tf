@@ -37,7 +37,7 @@ resource "aws_eks_cluster" "this" {
     version = var.kubernetes_version
     role_arn = aws_iam_role.cluster.arn
     bootstrap_self_managed_addons = false
-    enabled_cluster_log_types = var.environment == "prod" ? ["api", "audit", "authenticator", "controllerManager", "scheduler"] : ["api", "audit"] 
+    enabled_cluster_log_types = var.enabled_cluster_log_types
     access_config {
       authentication_mode = "API"
       bootstrap_cluster_creator_admin_permissions = false

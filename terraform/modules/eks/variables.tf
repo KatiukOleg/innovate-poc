@@ -50,3 +50,8 @@ variable "addons" {
         "coredns"
     ]
 }
+
+variable "enabled_cluster_log_types" {
+    description = "List of EKS control plane log types enabled for Cloudwatch logging."
+    type = list(string)
+}
