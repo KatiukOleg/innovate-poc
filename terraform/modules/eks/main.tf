@@ -83,7 +83,7 @@ resource "aws_eks_access_entry" "developer" {
 resource "aws_eks_access_policy_association" "developer" {
   count         = var.developer_role_arn == null ? 0 : 1
   cluster_name  = aws_eks_cluster.this.name
-  principal_arn = aws_eks_cluster.this.name
+  principal_arn = var.developer_role_arn
   policy_arn    = "arn:${local.partition}:eks::aws:cluster-access-policy/AmazonEKSEditPolicy"
   access_scope {
     type       = "namespace"

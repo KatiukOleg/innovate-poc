@@ -51,7 +51,7 @@ resource "aws_iam_instance_profile" "node" {
 resource "aws_eks_access_entry" "node" {
   cluster_name  = var.cluster_name
   principal_arn = aws_iam_role.node.arn
-  type          = "EC2-LINUX"
+  type          = "EC2_LINUX"
 }
 
 resource "aws_iam_role" "controller" {
