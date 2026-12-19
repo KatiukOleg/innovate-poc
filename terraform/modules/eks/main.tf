@@ -91,7 +91,7 @@ resource "aws_iam_role" "system" {
     Version = "2012-10-17",
     Statement = [{
       Effect = "Allow",
-      Action = "sts:Assumerole",
+      Action = "sts:AssumeRole",
       Principal = {
         Service = "ec2.amazonaws.com"
       }
