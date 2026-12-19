@@ -152,6 +152,19 @@ resource "aws_eks_addon" "proxy" {
   addon_version = var.addon_versions["kube-proxy"]
 }
 
+resource "aws_launch_template" "system" {
+  name = "${var.cluster_name}-system"
+  block_device_mappings {
+    device_name = "/dev/xvda"
+    ebs {
+      volume_size           = 30
+      volume_type           = "gp3"
+      encrypted             = true
+      delete_on_termination = true
+    }
+  }
+}
+
 resource "aws_eks_node_group" "system" {
   cluster_name    = aws_eks_cluster.this.name
   node_group_name = "system"
@@ -160,8 +173,11 @@ resource "aws_eks_node_group" "system" {
   ami_type        = "AL2023_x86_64_STANDARD"
   instance_types  = ["m6i.large", "m7i.large"]
   capacity_type   = "ON_DEMAND"
-  disk_size       = 30
   labels          = { "node-role" = "system" }
+  launch_template {
+    id      = aws_launch_template.system.id
+    version = aws_launch_template.system.latest_version
+  }
   scaling_config {
     desired_size = var.system_node_count
     min_size     = var.system_node_count

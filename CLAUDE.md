@@ -63,14 +63,3 @@ Design decisions that span modules:
 - Karpenter finds subnets by the `karpenter.sh/discovery` tag set in `networking`, but gets its security group by ID from `eks`.
 - CRDs are a separate `karpenter-crd` Helm release on the same `karpenter_version` as the controller, which sets `skip_crds`.
 
-## Known breakages
-
-The stack does not deploy yet. Remove entries as they are fixed:
-
-- `networking` units use source `modules/network`, and `eks` units depend on `../network`; both directories are named `networking`.
-- `modules/networking/outputs.tf` is empty, but `eks` needs `private_subnet_ids`.
-- `modules/eks/outputs.tf` misspells `cluster_security_group_id` as `cluster_secutiry_group_id`.
-- `eks` units do not pass the required `enabled_cluster_log_types` from `env.hcl`.
-- `modules/eks`: the developer policy association uses the cluster name as `principal_arn`.
-- `modules/eks`: the system node group uses `m6i.small` / `m7i.small`, which are not real instance sizes (both families start at `large`).
-- `modules/karpenter-iam`: access entry type `EC2-LINUX` fails validation; it should be `EC2_LINUX`.
