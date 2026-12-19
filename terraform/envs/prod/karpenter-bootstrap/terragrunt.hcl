@@ -16,5 +16,5 @@ dependency "eks" {
 
 inputs = {
   cluster_name = dependency.eks.outputs.cluster_name
-  cluster_arn = dependency.eks.outputs.cluster_arn
+  cluster_arn  = dependency.eks.outputs.cluster_arn
 }

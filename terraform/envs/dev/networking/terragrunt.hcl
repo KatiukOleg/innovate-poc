@@ -11,8 +11,8 @@ locals {
 }
 
 inputs = {
-  cluster_name = local.env.cluster_name
-  vpc_cidr = local.env.vpc_cidr
-  az_count = local.env.az_count
+  cluster_name       = local.env.cluster_name
+  vpc_cidr           = local.env.vpc_cidr
+  az_count           = local.env.az_count
   single_nat_gateway = local.env.single_nat_gateway
 }
