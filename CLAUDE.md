@@ -44,6 +44,7 @@ Account-specific values come from variables prefixed with the uppercased environ
 
 - `terraform/envs/root.hcl` is included by every unit. It generates `backend.tf` (S3 with native lockfile, one bucket per account/region/environment) and `aws-provider.tf`, so modules must not declare a backend or an `aws` provider.
 - `terraform/envs/<env>/env.hcl` holds all sizing and version differences between environments. The unit `terragrunt.hcl` files are the same in dev and prod: change both together, and put differences in `env.hcl`.
+- `deletion_protection` in `env.hcl` (on in prod, off in dev) sets EKS deletion protection and, through `root.hcl`, Terragrunt `prevent_destroy` on every unit.
 - A new setting has to be added in three places: `env.hcl`, the unit's `inputs`, and the module's `variables.tf`.
 
 Units apply in this order, wired through `dependency` outputs:

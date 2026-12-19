@@ -72,3 +72,8 @@ variable "enabled_cluster_log_types" {
   description = "List of EKS control plane log types enabled for Cloudwatch logging."
   type        = list(string)
 }
+
+variable "deletion_protection" {
+  description = "Block deletion of the EKS cluster until this is set to false and applied."
+  type        = bool
+}

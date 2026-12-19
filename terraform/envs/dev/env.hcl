@@ -3,6 +3,7 @@ locals {
   aws_region = "eu-central-1"
   cluster_name = "eks-karpenter-dev"
   kubernetes_version = "1.37"
+  deletion_protection = false
   karpenter_version = "1.15.4"
   # aws eks describe-addon-versions --kubernetes-version <version> --addon-name <name>
   addon_versions = {

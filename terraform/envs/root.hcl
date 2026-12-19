@@ -4,6 +4,9 @@ locals {
   state_bucket = "eks-karpenter-poc-${local.account_id}-${local.env.aws_region}-${local.env.environment}-tfstate"
 }
 
+# Refuse `terragrunt destroy` on every unit of a protected environment.
+prevent_destroy = local.env.deletion_protection
+
 remote_state {
   backend = "s3"
   generate = {

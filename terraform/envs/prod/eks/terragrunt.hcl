@@ -17,6 +17,7 @@ dependency "network" {
 inputs = {
   cluster_name = local.env.cluster_name
   kubernetes_version = local.env.kubernetes_version
+  deletion_protection = local.env.deletion_protection
   addon_versions = local.env.addon_versions
   private_subnet_ids = dependency.network.outputs.private_subnet_ids
   system_node_count = local.env.system_node_count
