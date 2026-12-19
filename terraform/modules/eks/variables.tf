@@ -40,15 +40,19 @@ variable "node_policies" {
   ]
 }
 
-variable "addons" {
-  description = "List of EKS add-on names"
-  type        = list(string)
-  default = [
-    "vpc-cni",
-    "kube-proxy",
-    "eks-pod-identity-agent",
-    "coredns"
-  ]
+variable "addon_versions" {
+  description = "Pinned EKS add-on versions. Review them together with kubernetes_version."
+  type = object({
+    coredns                = string
+    eks-pod-identity-agent = string
+    kube-proxy             = string
+    vpc-cni                = string
+  })
+
+  validation {
+    condition     = alltrue([for v in values(var.addon_versions) : can(regex("^v[0-9]+\\.[0-9]+\\.[0-9]+-eksbuild\\.[0-9]+$", v))])
+    error_message = "Every add-on version must be pinned as vX.Y.Z-eksbuild.N."
+  }
 }
 
 variable "enabled_cluster_log_types" {

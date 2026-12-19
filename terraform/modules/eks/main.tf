@@ -3,7 +3,6 @@ data "aws_partition" "current" {}
 locals {
   partition                 = data.aws_partition.current.partition
   node_policies             = toset(var.node_policies)
-  addons                    = toset(var.addons)
   aws_eks_access_entry_type = "STANDARD"
 }
 
@@ -130,23 +129,16 @@ resource "aws_iam_role_policy_attachment" "cni" {
   policy_arn = "arn:${local.partition}:iam::aws:policy/AmazonEKS_CNI_Policy"
 }
 
-data "aws_eks_addon_version" "this" {
-  for_each           = local.addons
-  addon_name         = each.key
-  kubernetes_version = var.kubernetes_version
-  most_recent        = false
-}
-
 resource "aws_eks_addon" "identity" {
   cluster_name  = aws_eks_cluster.this.name
   addon_name    = "eks-pod-identity-agent"
-  addon_version = data.aws_eks_addon_version.this["eks-pod-identity-agent"].version
+  addon_version = var.addon_versions["eks-pod-identity-agent"]
 }
 
 resource "aws_eks_addon" "cni" {
   cluster_name  = aws_eks_cluster.this.name
   addon_name    = "vpc-cni"
-  addon_version = data.aws_eks_addon_version.this["vpc-cni"].version
+  addon_version = var.addon_versions["vpc-cni"]
   pod_identity_association {
     role_arn        = aws_iam_role.cni.arn
     service_account = "aws-node"
@@ -157,7 +149,7 @@ resource "aws_eks_addon" "cni" {
 resource "aws_eks_addon" "proxy" {
   cluster_name  = aws_eks_cluster.this.name
   addon_name    = "kube-proxy"
-  addon_version = data.aws_eks_addon_version.this["kube-proxy"].version
+  addon_version = var.addon_versions["kube-proxy"]
 }
 
 resource "aws_eks_node_group" "system" {
@@ -184,6 +176,6 @@ resource "aws_eks_node_group" "system" {
 resource "aws_eks_addon" "dns" {
   cluster_name  = aws_eks_cluster.this.name
   addon_name    = "coredns"
-  addon_version = data.aws_eks_addon_version.this["coredns"].version
+  addon_version = var.addon_versions["coredns"]
   depends_on    = [aws_eks_node_group.system]
 }
