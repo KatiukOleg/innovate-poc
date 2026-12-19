@@ -71,3 +71,35 @@ resource "aws_iam_role" "controller" {
         }]
     })
 }
+
+resource "aws_iam_role_policy" "lifecycle" {
+  name = "node-lifecycle"
+  role = aws_iam_role.controller.name
+  policy = jsonencode({Version = "2012-10-17", Statement = [
+    {Effect = "Allow", Action = ["ec2:RunInstances", "ec2:CreateFleet"], Resource = concat(["${local.ec2}::image/*", "${local.ec2}::snapshot/*"], [for r in ["security-group", "subnet", "capacity-reservation", "placement-group"] : "${local.ec2}:*:${r}/*"])},
+    {Effect = "Allow", Action = ["ec2:RunInstances", "ec2:CreateFleet"], Resource = "${local.ec2}:*:launch-template/*", Condition = local.resource_tags},
+    {Effect = "Allow", Action = ["ec2:RunInstances", "ec2:CreateFleet", "ec2:CreateLaunchTemplate"], Resource = local.create_resources, Condition = local.request_tags},
+    {Effect = "Allow", Action = "ec2:CreateTags", Resource = local.create_resources, Condition = merge(local.request_tags, {StringEquals = merge(local.request_tags.StringEquals, {"ec2:CreateAction" = ["RunInstances", "CreateFleet", "CreateLaunchTemplate"]})})},
+    {Effect = "Allow", Action = "ec2:CreateTags", Resource = "${local.ec2}:*:instance/*", Condition = merge(local.resource_tags, {StringEqualsIfExists = {"aws:RequestTag/eks:eks-cluster-name" = var.cluster_name}, "ForAllValues:StringEquals" = {"aws:TagKeys" = ["eks:eks-cluster-name", "karpenter.sh/nodeclaim", "Name"]}})},
+    {Effect = "Allow", Action = ["ec2:TerminateInstances", "ec2:RebootInstances", "ec2:DeleteLaunchTemplate"], Resource = ["${local.ec2}:*:instance/*", "${local.ec2}:*:launch-template/*"], Condition = local.resource_tags}
+  ]})
+}
+resource "aws_iam_role_policy" "discovery" {
+  name = "resource-discovery"
+  role = aws_iam_role.controller.name
+  policy = jsonencode({Version = "2012-10-17", Statement = [
+    {Effect = "Allow", Action = [for a in ["CapacityReservations", "Images", "Instances", "InstanceStatus", "InstanceTypeOfferings", "InstanceTypes", "LaunchTemplates", "PlacementGroups", "SecurityGroups", "SpotPriceHistory", "Subnets"] : "ec2:Describe${a}"], Resource = "*", Condition = {StringEquals = {"aws:RequestedRegion" = local.region}}},
+    {Effect = "Allow", Action = "ssm:GetParameter", Resource = "arn:${local.partition}:ssm:${local.region}::parameter/aws/service/*"},
+    {Effect = "Allow", Action = ["pricing:GetProducts", "iam:ListInstanceProfiles"], Resource = "*"},
+    {Effect = "Allow", Action = "iam:GetInstanceProfile", Resource = aws_iam_instance_profile.node.arn},
+    {Effect = "Allow", Action = "eks:DescribeCluster", Resource = var.cluster_arn},
+    {Effect = "Allow", Action = "iam:PassRole", Resource = aws_iam_role.node.arn, Condition = {StringEquals = {"iam:PassedToService" = "ec2.amazonaws.com"}}}
+  ]})
+}
+resource "aws_eks_pod_identity_association" "controller" {
+  cluster_name = var.cluster_name
+  namespace = "kube-system"
+  service_account = "karpenter"
+  role_arn = aws_iam_role.controller.arn
+  depends_on = [aws_iam_role_policy.lifecycle, aws_iam_role_policy.discovery]
+}
