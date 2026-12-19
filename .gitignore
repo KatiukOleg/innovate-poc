@@ -12,3 +12,4 @@ CLAUDE.local.md
 *.tfplan
 crash.log
 .terraform/
+.terragrunt-cache/
