@@ -48,7 +48,7 @@ Account-specific values come from variables prefixed with the uppercased environ
 
 Units apply in this order, wired through `dependency` outputs:
 
-`networking` → `eks` → `karpenter-iam` → `karpenter-controller` → `karpenter-nodepools`
+`networking` → `eks` → `karpenter-bootstrap` → `karpenter-controller` → `karpenter-nodepools`
 
 - No `dependency` block has `mock_outputs`, so a unit cannot be planned until its upstream units are applied.
 - `karpenter-controller` and `karpenter-nodepools` configure the helm/kubernetes providers with `aws eks get-token`, so they need the AWS CLI and network access to the cluster API. `kubernetes_manifest` needs this even at plan time, and needs the Karpenter CRDs installed.
@@ -61,6 +61,7 @@ Design decisions that span modules:
 - Pods get AWS permissions through EKS Pod Identity, not IRSA. The VPC CNI and Karpenter controller each have their own role.
 - Self-managed addons are disabled. Addon order matters: pod identity agent → VPC CNI → system node group → CoreDNS.
 - The Karpenter controller runs on the managed `system` node group through the `node-role=system` label. Workloads run on the `amd64` and `arm64` NodePools, which are on-demand only.
+- Karpenter interruption handling uses an SQS queue and EventBridge rules in `karpenter-bootstrap`. Only the AWS Health and instance state-change events are routed; enabling spot also needs the spot interruption and rebalance events.
 - Karpenter finds subnets by the `karpenter.sh/discovery` tag set in `networking`, but gets its security group by ID from `eks`.
 - CRDs are a separate `karpenter-crd` Helm release on the same `karpenter_version` as the controller, which sets `skip_crds`.
 

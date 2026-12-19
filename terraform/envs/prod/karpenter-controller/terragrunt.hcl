@@ -14,8 +14,8 @@ dependency "eks" {
   config_path = "../eks"
 }
 
-dependency "karpenter_iam" {
-  config_path = "../karpenter-iam"
+dependency "karpenter_bootstrap" {
+  config_path = "../karpenter-bootstrap"
 }
 
 inputs = {
@@ -25,5 +25,6 @@ inputs = {
   aws_region = local.env.aws_region
   karpenter_version = local.env.karpenter_version
   karpenter_replicas = local.env.karpenter_replicas
-  controller_association_id = dependency.karpenter_iam.outputs.controller_association_id
+  controller_association_id = dependency.karpenter_bootstrap.outputs.controller_association_id
+  interruption_queue_name = dependency.karpenter_bootstrap.outputs.interruption_queue_name
 }

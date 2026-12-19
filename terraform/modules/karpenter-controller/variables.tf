@@ -25,3 +25,7 @@ variable "karpenter_replicas" {
 variable "controller_association_id" {
   type = string
 }
+
+variable "interruption_queue_name" {
+  type = string
+}

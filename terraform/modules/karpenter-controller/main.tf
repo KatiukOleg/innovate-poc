@@ -32,7 +32,7 @@ resource "helm_release" "controller" {
     replicas       = var.karpenter_replicas
     serviceAccount = { create = true, name = "karpenter" }
     nodeSelector   = { "node-role" = "system", "kubernetes.io/os" = "linux" }
-    settings       = { clusterName = var.cluster_name, clusterEndpoint = var.cluster_endpoint }
+    settings       = { clusterName = var.cluster_name, clusterEndpoint = var.cluster_endpoint, interruptionQueue = var.interruption_queue_name }
     controller     = { resources = { requests = { cpu = "500m", memory = "512Mi" }, limits = { memory = "1Gi" } } }
   })]
   depends_on = [helm_release.crds]

@@ -101,5 +101,5 @@ resource "aws_eks_pod_identity_association" "controller" {
   namespace       = "kube-system"
   service_account = "karpenter"
   role_arn        = aws_iam_role.controller.arn
-  depends_on      = [aws_iam_role_policy.lifecycle, aws_iam_role_policy.discovery]
+  depends_on      = [aws_iam_role_policy.lifecycle, aws_iam_role_policy.discovery, aws_iam_role_policy.interruption]
 }

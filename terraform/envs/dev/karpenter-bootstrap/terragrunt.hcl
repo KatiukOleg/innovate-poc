@@ -3,7 +3,7 @@ include "root" {
 }
 
 terraform {
-  source = "../../..//modules/karpenter-iam"
+  source = "../../..//modules/karpenter-bootstrap"
 }
 
 locals {
