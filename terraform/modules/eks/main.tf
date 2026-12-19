@@ -4,6 +4,7 @@ locals {
   partition = data.aws_partition.current.partition
   node_policies = toset(var.node_policies)
   addons = toset(var.addons)
+  aws_eks_access_entry_type = "STANDARD"
 }
 
 resource "aws_iam_role" "cluster" {
@@ -60,7 +61,7 @@ resource "aws_eks_cluster" "this" {
 resource "aws_eks_access_entry" "admin" {
     cluster_name = aws_eks_cluster.this.name
     principal_arn = var.admin_role_arn
-    type = "STANDARD"
+    type = local.aws_eks_access_entry_type
 }
 
 resource "aws_eks_access_policy_association" "admin" {
@@ -76,7 +77,7 @@ resource "aws_eks_access_entry" "developer" {
     count = var.developer_role_arn == null ? 0 : 1
     cluster_name = aws_eks_cluster.this.name
     principal_arn = var.developer_role_arn
-    type = "STANDARD"
+    type = local.aws_eks_access_entry_type
 }
 
 resource "aws_eks_access_policy_association" "developer" {
