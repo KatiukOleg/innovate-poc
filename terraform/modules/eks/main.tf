@@ -2,8 +2,8 @@ data "aws_partition" "current" {}
 
 locals {
   partition = data.aws_partition.current.partition
-  node_policies = toset(["AmazonEKSWorkerNodePolicy", "AmazonEC2ContainerRegistryPullOnly"])
-  addons = toset(["vpc-cni", "kube-proxy", "eks-pod-identity-agent", "coredns"])
+  node_policies = toset(var.node_policies)
+  addons = toset(var.addons)
 }
 
 resource "aws_iam_role" "cluster" {

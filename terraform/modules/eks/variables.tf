@@ -30,3 +30,23 @@ variable "developer_role_arn" {
 variable "environment" {
     type = string
 }
+
+variable "node_policies" {
+    description = "List of AWS-managed IAM policy names attached to the EKS system node IAM role."
+    type = list(string)
+    default = [ 
+        "AmazonEKSWorkerNodePolicy",
+        "AmazonEC2ContainerRegistryPullOnly"
+    ]
+}
+
+variable "addons" {
+    description = "List of EKS add-on names"
+    type = list(string)
+    default = [
+        "vpc-cni",
+        "kube-proxy",
+        "eks-pod-identity-agent",
+        "coredns"
+    ]
+}
