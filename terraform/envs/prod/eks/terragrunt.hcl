@@ -11,7 +11,7 @@ locals {
 }
 
 dependency "network" {
-  config_path = "../network"
+  config_path = "../networking"
 }
 
 inputs = {
