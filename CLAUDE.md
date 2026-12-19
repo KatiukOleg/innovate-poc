@@ -36,7 +36,7 @@ Account-specific values come from variables prefixed with the uppercased environ
 | --- | --- |
 | `<ENV>_AWS_ACCOUNT_ID` | every unit (state bucket name, `allowed_account_ids`) |
 | `<ENV>_EKS_ACCESS_CIDRS` | `eks`; comma-separated IPv4 CIDRs, `/16` or narrower; must not be empty |
-| `<ENV>_EKS_ADMIN_ROLE_ARN` | `eks` |
+| `<ENV>_EKS_ADMIN_ROLE_ARN` | `eks`; IAM role ARN (`arn:aws:iam::...:role/...`), not the `sts` assumed-role ARN |
 | `<ENV>_EKS_DEVELOPER_ROLE_ARN` | `eks`; optional |
 | `<ENV>_KARPENTER_AMI_ALIAS` | `karpenter-nodepools`; must be pinned as `al2023@vYYYYMMDD` |
 
@@ -52,6 +52,7 @@ Units apply in this order, wired through `dependency` outputs:
 
 - No `dependency` block has `mock_outputs`, so a unit cannot be planned until its upstream units are applied.
 - `karpenter-controller` and `karpenter-nodepools` configure the helm/kubernetes providers with `aws eks get-token`, so they need the AWS CLI and network access to the cluster API. `kubernetes_manifest` needs this even at plan time, and needs the Karpenter CRDs installed.
+- Run those two units with credentials for the role in `<ENV>_EKS_ADMIN_ROLE_ARN`. The role that creates the cluster gets no Kubernetes access by default, so any other identity is rejected by the cluster API, even at plan time. Check with `aws sts get-caller-identity`.
 - `controller_association_id` and `controller_release` are passed between units only to enforce ordering through preconditions.
 
 Design decisions that span modules:
