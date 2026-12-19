@@ -1,57 +1,57 @@
 variable "cluster_name" {
-    type = string
+  type = string
 }
 
 variable "kubernetes_version" {
-    type = string
+  type = string
 }
 
 variable "private_subnet_ids" {
-    type = list(string)
+  type = list(string)
 }
 
 variable "system_node_count" {
-    type = number
+  type = number
 }
 
 variable "public_access_cidrs" {
-    type = list(string)
+  type = list(string)
 }
 
 variable "admin_role_arn" {
-    type = string
+  type = string
 }
 
 variable "developer_role_arn" {
-    type = string
-    default = null
+  type    = string
+  default = null
 }
 
 variable "environment" {
-    type = string
+  type = string
 }
 
 variable "node_policies" {
-    description = "List of AWS-managed IAM policy names attached to the EKS system node IAM role."
-    type = list(string)
-    default = [ 
-        "AmazonEKSWorkerNodePolicy",
-        "AmazonEC2ContainerRegistryPullOnly"
-    ]
+  description = "List of AWS-managed IAM policy names attached to the EKS system node IAM role."
+  type        = list(string)
+  default = [
+    "AmazonEKSWorkerNodePolicy",
+    "AmazonEC2ContainerRegistryPullOnly"
+  ]
 }
 
 variable "addons" {
-    description = "List of EKS add-on names"
-    type = list(string)
-    default = [
-        "vpc-cni",
-        "kube-proxy",
-        "eks-pod-identity-agent",
-        "coredns"
-    ]
+  description = "List of EKS add-on names"
+  type        = list(string)
+  default = [
+    "vpc-cni",
+    "kube-proxy",
+    "eks-pod-identity-agent",
+    "coredns"
+  ]
 }
 
 variable "enabled_cluster_log_types" {
-    description = "List of EKS control plane log types enabled for Cloudwatch logging."
-    type = list(string)
+  description = "List of EKS control plane log types enabled for Cloudwatch logging."
+  type        = list(string)
 }

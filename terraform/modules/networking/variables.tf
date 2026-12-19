@@ -1,15 +1,15 @@
 variable "cluster_name" {
-    type = string
+  type = string
 }
 
 variable "vpc_cidr" {
-    type = string
+  type = string
 }
 
 variable "az_count" {
-    type = number
+  type = number
 }
 
 variable "single_nat_gateway" {
-    type = bool
+  type = bool
 }
