@@ -15,7 +15,20 @@ variable "system_node_count" {
 }
 
 variable "public_access_cidrs" {
-  type = list(string)
+  description = "Trusted IPv4 CIDRs allowed to reach the public cluster endpoint."
+  type        = list(string)
+
+  validation {
+    # EKS opens the endpoint to 0.0.0.0/0 when no CIDRs are given.
+    condition     = length(var.public_access_cidrs) > 0
+    error_message = "Provide at least one trusted CIDR for the public endpoint."
+  }
+
+  validation {
+    # cidrnetmask fails on IPv6, which EKS rejects for IPv4 clusters.
+    condition     = alltrue([for cidr in var.public_access_cidrs : try(cidrnetmask(cidr) != "" && tonumber(split("/", cidr)[1]) >= 16, false)])
+    error_message = "Every public endpoint CIDR must be valid IPv4 with a prefix of /16 or longer, for example 203.0.113.10/32."
+  }
 }
 
 variable "admin_role_arn" {

@@ -49,12 +49,6 @@ resource "aws_eks_cluster" "this" {
     public_access_cidrs     = var.public_access_cidrs
   }
   depends_on = [aws_iam_role_policy_attachment.cluster, aws_cloudwatch_log_group.cluster]
-  lifecycle {
-    precondition {
-      condition     = length(var.public_access_cidrs) > 0 && !contains(var.public_access_cidrs, "0.0.0.0/0") && !contains(var.public_access_cidrs, "::/0")
-      error_message = "Provide explicit trusted public endpoint CIDRs"
-    }
-  }
 }
 
 resource "aws_eks_access_entry" "admin" {

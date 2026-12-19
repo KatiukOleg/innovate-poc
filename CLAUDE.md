@@ -35,7 +35,7 @@ Account-specific values come from variables prefixed with the uppercased environ
 | Variable | Used by |
 | --- | --- |
 | `<ENV>_AWS_ACCOUNT_ID` | every unit (state bucket name, `allowed_account_ids`) |
-| `<ENV>_EKS_ACCESS_CIDRS` | `eks`; comma-separated, `0.0.0.0/0` and `::/0` are rejected |
+| `<ENV>_EKS_ACCESS_CIDRS` | `eks`; comma-separated IPv4 CIDRs, `/16` or narrower; must not be empty |
 | `<ENV>_EKS_ADMIN_ROLE_ARN` | `eks` |
 | `<ENV>_EKS_DEVELOPER_ROLE_ARN` | `eks`; optional |
 | `<ENV>_KARPENTER_AMI_ALIAS` | `karpenter-nodepools`; must be pinned as `al2023@vYYYYMMDD` |

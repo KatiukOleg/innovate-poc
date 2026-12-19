@@ -21,7 +21,7 @@ inputs = {
   private_subnet_ids = dependency.network.outputs.private_subnet_ids
   system_node_count = local.env.system_node_count
   environment = local.env.environment
-  public_access_cidrs = split(",", get_env("${upper(local.env.environment)}_EKS_ACCESS_CIDRS"))
+  public_access_cidrs = compact([for cidr in split(",", get_env("${upper(local.env.environment)}_EKS_ACCESS_CIDRS")) : trimspace(cidr)])
   admin_role_arn = get_env("${upper(local.env.environment)}_EKS_ADMIN_ROLE_ARN")
   developer_role_arn = get_env("${upper(local.env.environment)}_EKS_DEVELOPER_ROLE_ARN", "") == "" ? null : get_env("${upper(local.env.environment)}_EKS_DEVELOPER_ROLE_ARN")
   enabled_cluster_log_types = local.env.enabled_cluster_log_types
