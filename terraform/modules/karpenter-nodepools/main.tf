@@ -39,6 +39,13 @@ resource "kubernetes_manifest" "nodeclass" {
   }
 }
 
+# One NodePool per processor architecture. Developers choose one with the
+# karpenter.sh/nodepool node selector (see terraform/README.md):
+#   amd64: x86 instances from Intel and AMD, such as c6i, m7i or r6a.
+#   arm64: AWS Graviton instances, such as c7g, m7g or r8g. Usually cheaper than
+#          x86 for the same work, so this is the default choice for workloads.
+# Both pools share the same rules below, and Karpenter picks the cheapest
+# instance that fits the pending pods.
 resource "kubernetes_manifest" "nodepool" {
   for_each = toset(["amd64", "arm64"])
   manifest = {
@@ -52,10 +59,12 @@ resource "kubernetes_manifest" "nodepool" {
           expireAfter            = "720h"
           terminationGracePeriod = "1h"
           requirements = [
+            # "arm64" limits this pool to Graviton instances, "amd64" to x86.
             { key = "kubernetes.io/arch", operator = "In", values = [each.key] },
             { key = "kubernetes.io/os", operator = "In", values = ["linux"] },
             { key = "karpenter.sh/capacity-type", operator = "In", values = var.nodepool_capacity_types },
             { key = "karpenter.k8s.aws/instance-category", operator = "In", values = ["c", "m", "r"] },
+            # Generation 6 or newer: Graviton2 (6g) and later, and current Intel and AMD types.
             { key = "karpenter.k8s.aws/instance-generation", operator = "Gt", values = ["5"] },
             { key = "karpenter.k8s.aws/instance-cpu", operator = "In", values = ["2", "4", "8", "16"] }
           ]

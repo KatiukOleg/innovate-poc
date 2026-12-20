@@ -74,6 +74,11 @@ variable "addon_versions" {
   }
 }
 
+variable "system_instance_types" {
+  description = "List of instance types for system node group"
+  type        = list(string)
+}
+
 variable "enabled_cluster_log_types" {
   description = "List of EKS control plane log types enabled for Cloudwatch logging."
   type        = list(string)

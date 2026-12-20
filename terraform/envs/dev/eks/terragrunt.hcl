@@ -25,5 +25,6 @@ inputs = {
   public_access_cidrs       = compact([for cidr in split(",", get_env("${upper(local.env.environment)}_EKS_ACCESS_CIDRS")) : trimspace(cidr)])
   admin_role_arn            = get_env("${upper(local.env.environment)}_EKS_ADMIN_ROLE_ARN")
   developer_role_arn        = get_env("${upper(local.env.environment)}_EKS_DEVELOPER_ROLE_ARN", "") == "" ? null : get_env("${upper(local.env.environment)}_EKS_DEVELOPER_ROLE_ARN")
+  system_instance_types     = local.env.system_instance_types
   enabled_cluster_log_types = local.env.enabled_cluster_log_types
 }

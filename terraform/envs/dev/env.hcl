@@ -20,6 +20,10 @@ locals {
   nodepool_cpu_limit              = 32
   nodepool_capacity_types         = ["spot", "on-demand"]
   create_spot_service_linked_role = true
+  system_instance_types = [
+    "m6i.large",
+    "m7i.large"
+  ]
   enabled_cluster_log_types = [
     "api",
     "audit"

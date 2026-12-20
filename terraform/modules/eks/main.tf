@@ -166,7 +166,7 @@ resource "aws_eks_node_group" "system" {
   node_role_arn   = aws_iam_role.system.arn
   subnet_ids      = var.private_subnet_ids
   ami_type        = "AL2023_x86_64_STANDARD"
-  instance_types  = ["m6i.large", "m7i.large"]
+  instance_types  = var.system_instance_types
   capacity_type   = "ON_DEMAND"
   labels          = { "node-role" = "system" }
   launch_template {
