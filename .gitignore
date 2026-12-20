@@ -1,0 +1,16 @@
+.claude/settings.local.json
+.claude/agent-memory-local/
+CLAUDE.local.md
+RESOURCES.local.md
+.claude/
+RA.local.txt
+.env
+.env.*
+!.env.example
+
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+.terraform/
+.terragrunt-cache/
