@@ -15,6 +15,7 @@ dependency "eks" {
 }
 
 inputs = {
-  cluster_name = dependency.eks.outputs.cluster_name
-  cluster_arn  = dependency.eks.outputs.cluster_arn
+  cluster_name                    = dependency.eks.outputs.cluster_name
+  cluster_arn                     = dependency.eks.outputs.cluster_arn
+  create_spot_service_linked_role = local.env.create_spot_service_linked_role
 }

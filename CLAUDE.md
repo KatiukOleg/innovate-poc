@@ -27,7 +27,7 @@ cd terraform/envs/<env>/<unit> && terragrunt plan
 
 - `terragrunt run --all apply` adds `-auto-approve` by default; pass `--no-auto-approve` to keep the prompt.
 - The state bucket is only created when `--backend-bootstrap` is passed.
-- Spot needs the EC2 Spot service-linked role, once per AWS account. If the account has never used spot, run `aws iam create-service-linked-role --aws-service-name spot.amazonaws.com`; it fails harmlessly if the role exists.
+- Spot needs the EC2 Spot service-linked role, which is shared by the whole AWS account. `create_spot_service_linked_role` in `env.hcl` creates it in `karpenter-bootstrap` (on in dev, off in prod). Creation fails if the role already exists, so enable it for only one environment per account, and set it to `false` or import the role if the account already has it.
 
 ### Required environment variables
 
