@@ -1,4 +1,5 @@
 data "aws_partition" "current" {}
+data "aws_default_tags" "current" {}
 
 locals {
   partition                 = data.aws_partition.current.partition
@@ -149,6 +150,14 @@ resource "aws_eks_addon" "proxy" {
 
 resource "aws_launch_template" "system" {
   name = "${var.cluster_name}-system"
+  # Provider default tags don't reach resources that the node group launches.
+  dynamic "tag_specifications" {
+    for_each = toset(["instance", "volume", "network-interface"])
+    content {
+      resource_type = tag_specifications.value
+      tags          = merge(data.aws_default_tags.current.tags, { Name = "${var.cluster_name}-system" })
+    }
+  }
   block_device_mappings {
     device_name = "/dev/xvda"
     ebs {

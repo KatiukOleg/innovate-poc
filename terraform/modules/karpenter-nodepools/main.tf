@@ -1,3 +1,5 @@
+data "aws_default_tags" "current" {}
+
 provider "kubernetes" {
   host                   = var.cluster_endpoint
   cluster_ca_certificate = base64decode(var.cluster_ca)
@@ -28,7 +30,8 @@ resource "kubernetes_manifest" "nodeclass" {
       associatePublicIPAddress   = false
       metadataOptions            = { httpEndpoint = "enabled", httpTokens = "required", httpPutResponseHopLimit = 1 }
       blockDeviceMappings        = [{ deviceName = "/dev/xvda", ebs = { volumeSize = "30Gi", volumeType = "gp3", encrypted = true, deleteOnTermination = true } }]
-      tags                       = { Project = "eks-karpenter-poc", ManagedBy = "Karpenter" }
+      # Same tags as Terraform resources, but these nodes are created and removed by Karpenter.
+      tags = merge(data.aws_default_tags.current.tags, { ManagedBy = "Karpenter" })
     }
   }
   lifecycle {

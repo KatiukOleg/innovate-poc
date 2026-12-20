@@ -2,6 +2,14 @@ locals {
   env          = read_terragrunt_config(find_in_parent_folders("env.hcl")).locals
   account_id   = get_env("${upper(local.env.environment)}_AWS_ACCOUNT_ID")
   state_bucket = "eks-karpenter-poc-${local.account_id}-${local.env.aws_region}-${local.env.environment}-tfstate"
+
+  # Tags for every AWS resource. Modules read them back with the
+  # aws_default_tags data source to tag resources that AWS or Karpenter create.
+  default_tags = {
+    Project     = "eks-karpenter-poc"
+    Environment = local.env.environment
+    ManagedBy   = "Terraform"
+  }
 }
 
 # Refuse `terragrunt destroy` on every unit of a protected environment.
@@ -20,6 +28,8 @@ remote_state {
     encrypt             = true
     use_lockfile        = true
     allowed_account_ids = [local.account_id]
+    # Applied only when Terragrunt creates the bucket.
+    s3_bucket_tags = local.default_tags
   }
 }
 
@@ -31,11 +41,7 @@ generate "aws_provider" {
       region = "${local.env.aws_region}"
       allowed_account_ids = ["${local.account_id}"]
       default_tags {
-        tags = {
-          Project = "eks-karpenter-poc"
-          Environment = "${local.env.environment}"
-          ManagedBy = "Terraform"
-        }
+        tags = ${jsonencode(local.default_tags)}
       }
     }
   EOF
