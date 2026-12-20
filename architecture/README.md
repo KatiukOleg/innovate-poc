@@ -363,4 +363,4 @@ The Terraform code is a proof of concept for the network and compute parts of th
 
 **Suggested order:** accounts and sign-in, network and EKS, database and backups, delivery pipeline, edge (CloudFront and WAF), then monitoring. Run a load test and a restore test before launch.
 
-The [main README](../README.md) explains how to deploy the existing code.
+The [Terraform guide](../terraform/README.md) explains how to deploy the existing code.
