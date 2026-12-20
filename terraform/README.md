@@ -160,3 +160,36 @@ Good to know:
 - **Always set a `nodeSelector`.** Without one, a pod can land on either processor type, or on the x86 system nodes.
 - **Dev uses Spot.** AWS can take a node back with two minutes' notice. For work that can't be interrupted, add `karpenter.sh/capacity-type: on-demand` to the `nodeSelector`.
 - **Set CPU and memory requests.** Karpenter uses them to choose the node size.
+
+## Update provider versions
+
+Each unit has a committed `.terraform.lock.hcl` that pins the exact provider versions and their checksums. `terragrunt init` uses it automatically, so day-to-day work needs nothing extra.
+
+Regenerate the lock files when you:
+
+- upgrade providers to newer versions
+- change a version constraint in a module's `versions.tf`
+- add a module, or add a provider to a module
+- need another platform, such as `-platform=windows_amd64`
+
+Otherwise `terragrunt init` fails because the lock file no longer matches the configuration.
+
+Run this from the `terraform/` folder. It needs no AWS access, but takes several minutes because it downloads each provider for every platform:
+
+```bash
+for module in networking eks karpenter-bootstrap karpenter-controller karpenter-nodepools; do
+  (
+    cd "modules/$module"
+    rm -f .terraform.lock.hcl   # start fresh so the newest allowed versions are chosen
+    terraform providers lock \
+      -platform=darwin_arm64 -platform=darwin_amd64 \
+      -platform=linux_amd64 -platform=linux_arm64
+    for env in dev prod; do
+      cp .terraform.lock.hcl "../../envs/$env/$module/.terraform.lock.hcl"
+    done
+    rm .terraform.lock.hcl      # the units hold the committed copies
+  )
+done
+```
+
+To update one module only, change the list after `for module in`. Review the new versions with `git diff`, then commit the lock files.
