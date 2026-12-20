@@ -15,19 +15,20 @@ variable "system_node_count" {
 }
 
 variable "public_access_cidrs" {
-  description = "Trusted IPv4 CIDRs allowed to reach the public cluster endpoint."
+  description = "Public IPv4 ranges allowed to reach the cluster API, for example [\"203.0.113.10/32\"] for a single address."
   type        = list(string)
 
   validation {
-    # EKS opens the endpoint to 0.0.0.0/0 when no CIDRs are given.
+    # Stops the plan when the list is empty. Without this check, AWS would default to 0.0.0.0/0.
     condition     = length(var.public_access_cidrs) > 0
     error_message = "Provide at least one trusted CIDR for the public endpoint."
   }
 
   validation {
-    # cidrnetmask fails on IPv6, which EKS rejects for IPv4 clusters.
+    # Allows /16 to /32, so nobody can open the API to most of the internet by mistake.
+    # IPv6 is rejected because EKS does not accept it for IPv4 clusters.
     condition     = alltrue([for cidr in var.public_access_cidrs : try(cidrnetmask(cidr) != "" && tonumber(split("/", cidr)[1]) >= 16, false)])
-    error_message = "Every public endpoint CIDR must be valid IPv4 with a prefix of /16 or longer, for example 203.0.113.10/32."
+    error_message = "Each entry must be an IPv4 range from /16 to /32. Use 203.0.113.10/32 for one address or 203.0.113.0/24 for an office network."
   }
 }
 
