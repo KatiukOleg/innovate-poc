@@ -32,4 +32,5 @@ inputs = {
   controller_release        = dependency.karpenter_controller.outputs.controller_release
   ami_alias                 = get_env("${upper(local.env.environment)}_KARPENTER_AMI_ALIAS")
   nodepool_cpu_limit        = local.env.nodepool_cpu_limit
+  nodepool_capacity_types   = local.env.nodepool_capacity_types
 }

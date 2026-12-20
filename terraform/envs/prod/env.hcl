@@ -12,12 +12,13 @@ locals {
     kube-proxy             = "v1.37.0-eksbuild.51"
     vpc-cni                = "v1.23.2-eksbuild.12"
   }
-  vpc_cidr           = "10.50.0.0/16"
-  az_count           = 3
-  single_nat_gateway = false
-  system_node_count  = 2
-  karpenter_replicas = 2
-  nodepool_cpu_limit = 128
+  vpc_cidr                = "10.50.0.0/16"
+  az_count                = 3
+  single_nat_gateway      = false
+  system_node_count       = 2
+  karpenter_replicas      = 2
+  nodepool_cpu_limit      = 128
+  nodepool_capacity_types = ["on-demand"]
   enabled_cluster_log_types = [
     "api",
     "audit",

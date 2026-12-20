@@ -27,6 +27,7 @@ cd terraform/envs/<env>/<unit> && terragrunt plan
 
 - `terragrunt run --all apply` adds `-auto-approve` by default; pass `--no-auto-approve` to keep the prompt.
 - The state bucket is only created when `--backend-bootstrap` is passed.
+- Spot needs the EC2 Spot service-linked role, once per AWS account. If the account has never used spot, run `aws iam create-service-linked-role --aws-service-name spot.amazonaws.com`; it fails harmlessly if the role exists.
 
 ### Required environment variables
 
@@ -61,8 +62,8 @@ Design decisions that span modules:
 - Cluster access uses EKS access entries only (`authentication_mode = "API"`, no creator admin), so the admin role ARN is the only way in. The developer role is limited to the `demo` namespace, which `karpenter-nodepools` creates.
 - Pods get AWS permissions through EKS Pod Identity, not IRSA. The VPC CNI and Karpenter controller each have their own role.
 - Self-managed addons are disabled. Addon order matters: pod identity agent → VPC CNI → system node group → CoreDNS.
-- The Karpenter controller runs on the managed `system` node group through the `node-role=system` label. Workloads run on the `amd64` and `arm64` NodePools, which are on-demand only.
-- Karpenter interruption handling uses an SQS queue and EventBridge rules in `karpenter-bootstrap`. Only the AWS Health and instance state-change events are routed; enabling spot also needs the spot interruption and rebalance events.
+- The Karpenter controller runs on the managed `system` node group through the `node-role=system` label. Workloads run on the `amd64` and `arm64` NodePools. `nodepool_capacity_types` in `env.hcl` sets their capacity: spot with on-demand fallback in dev, on-demand only in prod.
+- Karpenter interruption handling uses an SQS queue and EventBridge rules in `karpenter-bootstrap`. AWS Health, spot interruption and instance state-change events are routed in both environments. Rebalance recommendations are not, because Karpenter does not drain nodes for them.
 - Karpenter finds subnets by the `karpenter.sh/discovery` tag set in `networking`, but gets its security group by ID from `eks`.
 - CRDs are a separate `karpenter-crd` Helm release on the same `karpenter_version` as the controller, which sets `skip_crds`.
 

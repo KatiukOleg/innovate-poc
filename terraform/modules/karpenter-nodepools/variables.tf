@@ -33,3 +33,13 @@ variable "ami_alias" {
 variable "nodepool_cpu_limit" {
   type = number
 }
+
+variable "nodepool_capacity_types" {
+  description = "EC2 capacity types Karpenter may launch. With both, it prefers spot and falls back to on-demand."
+  type        = list(string)
+
+  validation {
+    condition     = length(var.nodepool_capacity_types) > 0 && alltrue([for type in var.nodepool_capacity_types : contains(["spot", "on-demand"], type)])
+    error_message = "nodepool_capacity_types must contain spot, on-demand or both."
+  }
+}

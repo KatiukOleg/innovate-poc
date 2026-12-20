@@ -1,9 +1,8 @@
 locals {
-  # NodePools are on-demand only. Using spot also needs the
-  # "EC2 Spot Instance Interruption Warning" and
-  # "EC2 Instance Rebalance Recommendation" events from aws.ec2.
+  # Rebalance recommendations are left out because Karpenter does not drain nodes for them.
   interruption_events = {
     health       = { source = "aws.health", detail_type = "AWS Health Event" }
+    spot         = { source = "aws.ec2", detail_type = "EC2 Spot Instance Interruption Warning" }
     state-change = { source = "aws.ec2", detail_type = "EC2 Instance State-change Notification" }
   }
 }

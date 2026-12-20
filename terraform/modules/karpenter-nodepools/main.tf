@@ -54,7 +54,7 @@ resource "kubernetes_manifest" "nodepool" {
           requirements = [
             { key = "kubernetes.io/arch", operator = "In", values = [each.key] },
             { key = "kubernetes.io/os", operator = "In", values = ["linux"] },
-            { key = "karpenter.sh/capacity-type", operator = "In", values = ["on-demand"] },
+            { key = "karpenter.sh/capacity-type", operator = "In", values = var.nodepool_capacity_types },
             { key = "karpenter.k8s.aws/instance-category", operator = "In", values = ["c", "m", "r"] },
             { key = "karpenter.k8s.aws/instance-generation", operator = "Gt", values = ["5"] },
             { key = "karpenter.k8s.aws/instance-cpu", operator = "In", values = ["2", "4", "8", "16"] }
