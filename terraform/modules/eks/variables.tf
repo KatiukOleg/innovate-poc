@@ -15,7 +15,7 @@ variable "system_node_count" {
 }
 
 variable "public_access_cidrs" {
-  description = "Public IPv4 ranges allowed to reach the cluster API, for example [\"203.0.113.10/32\"] for a single address."
+  description = "Public IPv4 ranges allowed to reach the cluster API, for example [\"<your-public-ip>/32\"] for a single address."
   type        = list(string)
 
   validation {
@@ -28,7 +28,7 @@ variable "public_access_cidrs" {
     # Allows /16 to /32, so nobody can open the API to most of the internet by mistake.
     # IPv6 is rejected because EKS does not accept it for IPv4 clusters.
     condition     = alltrue([for cidr in var.public_access_cidrs : try(cidrnetmask(cidr) != "" && tonumber(split("/", cidr)[1]) >= 16, false)])
-    error_message = "Each entry must be an IPv4 range from /16 to /32. Use 203.0.113.10/32 for one address or 203.0.113.0/24 for an office network."
+    error_message = "Each entry must be an IPv4 range from /16 to /32. Use <your-public-ip>/32 for one address or <office-network>/24 for an office network."
   }
 }
 

@@ -31,7 +31,7 @@ You need Terraform 1.10 or newer, Terragrunt 1.x, AWS CLI v2 and `kubectl`.
 export DEV_AWS_ACCOUNT_ID="111122223333"
 export DEV_EKS_ADMIN_ROLE_ARN="arn:aws:iam::111122223333:role/eks-admin"
 export DEV_EKS_DEVELOPER_ROLE_ARN="arn:aws:iam::111122223333:role/eks-developer" # optional
-export DEV_EKS_ACCESS_CIDRS="203.0.113.10/32"     # public IPs allowed to reach the cluster API
+export DEV_EKS_ACCESS_CIDRS="<your-public-ip>/32" # public IPs allowed to reach the cluster API; find yours with: curl -s https://checkip.amazonaws.com
 export DEV_KARPENTER_AMI_ALIAS="al2023@vYYYYMMDD" # pinned node image version
 ```
 
