@@ -3,7 +3,7 @@
 CLAUDE.local.md
 RESOURCES.local.md
 .claude/
-
+RA.local.txt
 .env
 .env.*
 !.env.example
