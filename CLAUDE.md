@@ -52,7 +52,8 @@ Units apply in this order, wired through `dependency` outputs:
 
 `networking` → `eks` → `karpenter-bootstrap` → `karpenter-controller` → `karpenter-nodepools`
 
-- No `dependency` block has `mock_outputs`, so a unit cannot be planned until its upstream units are applied.
+- Every `dependency` block has `mock_outputs`, allowed only for `validate` and `plan` (merge strategy `shallow`), so `run --all plan` works before upstream units are applied, and `apply` still needs real outputs. Plans that use mocks show placeholder values (IDs, ARNs, endpoint) for anything that comes from an unapplied unit.
+- Mocks don't help `karpenter-nodepools` on a new account: `kubernetes_manifest` needs a real cluster with the CRDs at plan time (see below). The helm provider in `karpenter-controller` points at a mock endpoint, so expect that plan to be unreliable too. Leave them out with `--filter '!name=karpenter-controller' --filter '!name=karpenter-nodepools'`.
 - `karpenter-controller` and `karpenter-nodepools` configure the helm/kubernetes providers with `aws eks get-token`, so they need the AWS CLI and network access to the cluster API. `kubernetes_manifest` needs this even at plan time, and needs the Karpenter CRDs installed.
 - Run those two units with credentials for the role in `<ENV>_EKS_ADMIN_ROLE_ARN`. The role that creates the cluster gets no Kubernetes access by default, so any other identity is rejected by the cluster API, even at plan time. Check with `aws sts get-caller-identity`.
 - `controller_association_id` and `controller_release` are passed between units only to enforce ordering through preconditions.

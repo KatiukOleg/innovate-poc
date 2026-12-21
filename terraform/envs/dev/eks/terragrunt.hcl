@@ -12,6 +12,13 @@ locals {
 
 dependency "network" {
   config_path = "../networking"
+
+  # Stand-ins for validate/plan before the dependency is applied; apply needs real outputs.
+  mock_outputs_allowed_terraform_commands = ["validate", "plan"]
+  mock_outputs_merge_strategy_with_state  = "shallow"
+  mock_outputs = {
+    private_subnet_ids = ["subnet-00000000000000001", "subnet-00000000000000002"]
+  }
 }
 
 inputs = {
